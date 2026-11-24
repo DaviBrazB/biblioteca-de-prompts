@@ -19,7 +19,7 @@ HTML, CSS e JavaScript puros, sem framework e sem passo de build. Arquivos princ
 - `assets/favicon.svg`: favicon do site.
 - `assets/og-image.svg` / `assets/og-image.png`: imagem de compartilhamento (og:image, 1200×630); o PNG é gerado do SVG (comando no README).
 - `scripts/definir-dominio.mjs`: grava o endereço definitivo em og:url, og:image, canonical, `sitemap.xml` e `robots.txt`.
-- `robots.txt`: libera a indexação; a linha `Sitemap:` só entra quando o domínio for definido.
+- `robots.txt` e `sitemap.xml`: liberam a indexação e apontam para o endereço atual; são reescritos por `scripts/definir-dominio.mjs`.
 - `scripts/validar-prompts.mjs`: validador do `prompts.json` (Node 18+, sem dependências); roda também no GitHub Actions (`.github/workflows/validar-prompts.yml`).
 - `.github/ISSUE_TEMPLATE/sugestao-de-prompt.yml`: formulário de issue usado pelo link "Sugira um prompt" do site.
 - `README.md`: instruções de uso local, formato de dados, validação, sugestões e deploy na Vercel.
@@ -58,7 +58,7 @@ Lista de objetos. Cada item tem 9 campos:
 - Botão "Copiar" com feedback visual temporário ("Copiado!" ou aviso de falha).
 - Tratamento de erro ao carregar `prompts.json` (estado de erro visível com `role="alert"`).
 - Acessibilidade básica: `lang="pt-BR"`, labels em todos os campos, `aria-expanded` e `aria-pressed` nos botões de estado, foco visível, link "pular para o conteúdo".
-- SEO básico: `title`, `meta description`, Open Graph completo (incluindo `og:image`, `og:locale`, `og:site_name`), `twitter:card`, `theme-color` e `robots.txt`.
+- SEO básico: `title`, `meta description`, Open Graph completo (incluindo `og:image`, `og:locale`, `og:site_name`), `twitter:card`, `theme-color`, canonical, `robots.txt` e `sitemap.xml`.
 - Favicon em `assets/favicon.svg`.
 
 ## 5. Convenções de workflow
@@ -67,7 +67,7 @@ Uma branch e um PR por tarefa (por exemplo `feat/dados`, `feat/layout`, `feat/co
 
 ## 6. Pendências conhecidas
 
-- Nome definitivo do site e domínio: `og:url` e `og:image` ainda usam o placeholder `https://exemplo.com/`; canonical e `sitemap.xml` ficam de fora de propósito até lá. Quando o dono definir o endereço, rodar `node scripts/definir-dominio.mjs <url>`. O site está publicado hoje em `https://biblioteca-de-prompts-one.vercel.app` (endereço padrão da Vercel, também cadastrado como homepage do repositório).
+- Nome definitivo do site e domínio próprio: hoje o site usa o endereço padrão da Vercel, `https://biblioteca-de-prompts-one.vercel.app/`, gravado em og:url, og:image, canonical, `sitemap.xml` e `robots.txt`. Se houver domínio próprio, rodar `node scripts/definir-dominio.mjs <url>` (e configurar o domínio na Vercel).
 - Faltam os demais prompts reais do dono: hoje há 13 itens em `prompts.json`, a meta é ter mais. Novos prompts devem seguir o mesmo formato padrão dos atuais.
 - As referências legais citadas nos prompts (Lei 14.133/2021, Lei 12.527/2011, Decreto 9.991/2019, Manual de Redação) foram escritas por IA e devem ser conferidas pelo dono na redação vigente.
 - O placeholder costuma ficar no fim de prompts longos; com o texto recolhido, o valor preenchido só aparece no texto ao clicar em "Ver mais" (o campo em si fica sempre visível).
