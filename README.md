@@ -74,13 +74,13 @@ Qualquer pessoa pode sugerir um prompt pelo link no rodapé do site, que abre o 
 
 ## Endereço do site e compartilhamento
 
-Enquanto o endereço definitivo não existir, `og:url` e `og:image` no `index.html` usam o placeholder `https://exemplo.com/`, e o preview do link (WhatsApp, Teams etc.) não mostra a imagem. Quando o endereço estiver definido, rode:
+O site está publicado em `https://biblioteca-de-prompts-one.vercel.app/`, e esse é o endereço gravado em `og:url`, `og:image`, canonical, `sitemap.xml` e `robots.txt`. Se o site ganhar outro domínio, rode:
 
 ```bash
 node scripts/definir-dominio.mjs https://endereco-do-site/
 ```
 
-O script atualiza `og:url` e `og:image`, cria o `<link rel="canonical">`, gera o `sitemap.xml` e acrescenta a linha `Sitemap:` ao `robots.txt`. Pode ser rodado de novo se o endereço mudar.
+O script atualiza `og:url` e `og:image`, cria ou atualiza o `<link rel="canonical">`, regenera o `sitemap.xml` e ajusta a linha `Sitemap:` do `robots.txt`. Pode ser rodado de novo sempre que o endereço mudar.
 
 A imagem de compartilhamento é `assets/og-image.png` (1200×630), gerada a partir de `assets/og-image.svg`. Para regenerá-la depois de editar o SVG:
 

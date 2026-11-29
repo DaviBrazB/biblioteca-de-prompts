@@ -10,8 +10,8 @@
   <meta name="color-scheme" content="light dark">
 
   <!--
-    Domínio: enquanto o endereço definitivo não existir, og:url e og:image usam o
-    placeholder https://exemplo.com/. Para trocar, rode:
+    Endereço do site: og:url, og:image e canonical usam o endereço público atual
+    (o padrão da Vercel). Para trocar por outro domínio, rode:
       node scripts/definir-dominio.mjs https://endereco-do-site/
   -->
   <meta property="og:site_name" content="Biblioteca de Prompts">
@@ -19,13 +19,15 @@
   <meta property="og:title" content="Biblioteca de Prompts">
   <meta property="og:description" content="Prompts prontos para o serviço público: redação oficial, licitações e contratos, gestão, engenharia, RH e jurídico.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://exemplo.com/">
-  <meta property="og:image" content="https://exemplo.com/assets/og-image.png">
+  <meta property="og:url" content="https://biblioteca-de-prompts-one.vercel.app/">
+  <meta property="og:image" content="https://biblioteca-de-prompts-one.vercel.app/assets/og-image.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Biblioteca de Prompts: prompts prontos e revisados para o serviço público">
   <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="canonical" href="https://biblioteca-de-prompts-one.vercel.app/">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="style.css">
