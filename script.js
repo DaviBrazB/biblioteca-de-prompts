@@ -10,6 +10,9 @@
 */
 
 const CHAVE_TEMA = "biblioteca-de-prompts:tema";
+// Cor do topo do cabeçalho (--cor-navy-900) por tema, usada no meta theme-color.
+// Manter igual ao script inline do <head> em index.html.
+const COR_TEMA = { claro: "#0a1f3d", escuro: "#060d1c" };
 
 /* Ordem canônica das áreas no filtro; áreas fora desta lista vão ao final. */
 const ORDEM_AREAS = ["Redação oficial", "Licitações e contratos", "Gestão", "Engenharia", "RH", "Jurídico"];
@@ -152,11 +155,18 @@ function seloDoPrompt(prompt) {
   const criacao = lerData(prompt.dataCriacao);
   const atualizacao = lerData(prompt.dataAtualizacao);
 
+  // Data futura (erro de digitação nos dados) não gera selo.
+  if (criacao && diasDesde(criacao) < 0) {
+    return "";
+  }
   if (criacao && diasDesde(criacao) <= DIAS_SELO) {
     return "Novo";
   }
-  if (atualizacao && criacao && atualizacao > criacao && diasDesde(atualizacao) <= DIAS_SELO) {
-    return "Atualizado";
+  if (atualizacao && criacao && atualizacao > criacao) {
+    const dias = diasDesde(atualizacao);
+    if (dias >= 0 && dias <= DIAS_SELO) {
+      return "Atualizado";
+    }
   }
   return "";
 }
@@ -583,6 +593,11 @@ function aplicarTema(tema) {
   document.documentElement.setAttribute("data-theme", tema);
   const ehEscuro = tema === "escuro";
   botaoTema.setAttribute("aria-pressed", String(ehEscuro));
+  // Barra do navegador no celular acompanha o topo do cabeçalho.
+  const metaCor = document.querySelector('meta[name="theme-color"]');
+  if (metaCor) {
+    metaCor.setAttribute("content", COR_TEMA[ehEscuro ? "escuro" : "claro"]);
+  }
 }
 
 /**
