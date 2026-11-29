@@ -142,9 +142,13 @@
     <p id="contador-resultados" class="contador-resultados" role="status" aria-live="polite"></p>
 
     <p id="estado-carregando" class="estado-lista" role="status">Carregando prompts...</p>
-    <p id="estado-erro" class="estado-lista estado-lista--erro" role="alert" hidden>
-      Não foi possível carregar os prompts agora. Tente novamente em alguns instantes.
-    </p>
+    <div id="estado-erro" class="estado-lista estado-lista--erro" hidden>
+      <p id="estado-erro-mensagem" role="alert">Não foi possível carregar os prompts agora. Tente novamente em alguns instantes.</p>
+      <button type="button" id="tentar-novamente" class="botao-secundario">Tentar novamente</button>
+    </div>
+
+    <!-- Anúncios para leitor de tela (cópia de texto e de link). Existe desde a carga. -->
+    <p id="anuncios" class="rotulo-oculto" role="status" aria-live="polite" aria-atomic="true"></p>
     <div id="estado-vazio" class="estado-lista" hidden>
       <p>Nenhum prompt encontrado com os filtros atuais.</p>
       <button type="button" id="limpar-filtros" class="botao-secundario">Limpar filtros</button>
