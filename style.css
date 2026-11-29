@@ -300,6 +300,10 @@ summary:focus-visible {
   border-radius: var(--raio-md);
 }
 
+#estado-erro p {
+  margin: 0 0 16px;
+}
+
 /* ===========================================================
    Aviso de uso responsável
    =========================================================== */

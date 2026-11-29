@@ -31,6 +31,8 @@ const lista = document.getElementById("lista-prompts");
 const modelo = document.getElementById("modelo-card");
 const estadoCarregando = document.getElementById("estado-carregando");
 const estadoErro = document.getElementById("estado-erro");
+let estadoErroMensagem =document.getElementById("estado-erro-mensagem");
+const botaoTentarNovamente = document.getElementById("tentar-novamente");
 const estadoVazio = document.getElementById("estado-vazio");
 const contadorResultados = document.getElementById("contador-resultados");
 
@@ -45,6 +47,7 @@ const botaoRemoverTag = document.getElementById("remover-filtro-tag");
 const botaoLimparFiltros = document.getElementById("limpar-filtros");
 
 let todosOsPrompts = [];
+let dadosCarregados = false;
 let tagAtiva = "";
 
 /*
@@ -192,19 +195,40 @@ function preencherData(elemento, prompt) {
    Feedback temporário em botões
    =========================================================== */
 
-function mostrarFeedback(botao, mensagem, classe) {
+/*
+  Nome acessível: o texto visível do botão vem sempre no começo do nome
+  (WCAG 2.5.3) e o resto diz de qual prompt é. `nomes` mapeia cada texto
+  visível possível do botão para o nome acessível correspondente.
+*/
+function definirNomeAcessivel(botao, nomes) {
+  const nome = nomes[botao.textContent.trim()];
+  if (nome) {
+    botao.setAttribute("aria-label", nome);
+  } else {
+    botao.removeAttribute("aria-label");
+  }
+}
+
+function mostrarFeedback(botao, mensagem, classe, nomes) {
   if (!botao.dataset.rotuloOriginal) {
     botao.dataset.rotuloOriginal = botao.textContent.trim();
   }
   clearTimeout(Number(botao.dataset.temporizador));
+  botao.classList.remove("foi-copiado"); // falha logo após sucesso não herda o estilo de sucesso
 
   botao.textContent = mensagem;
+  if (nomes) {
+    definirNomeAcessivel(botao, nomes);
+  }
   if (classe) {
     botao.classList.add(classe);
   }
 
   const temporizador = setTimeout(() => {
     botao.textContent = botao.dataset.rotuloOriginal;
+    if (nomes) {
+      definirNomeAcessivel(botao, nomes);
+    }
     if (classe) {
       botao.classList.remove(classe);
     }
@@ -212,13 +236,40 @@ function mostrarFeedback(botao, mensagem, classe) {
   botao.dataset.temporizador = String(temporizador);
 }
 
-async function copiarParaAreaDeTransferencia(texto, botao, mensagemSucesso) {
+/*
+  Região de anúncio (#anuncios, no HTML desde a carga). Limpa antes de
+  escrever, para que a mesma mensagem repetida seja anunciada de novo.
+*/
+const regiaoAnuncios = document.getElementById("anuncios");
+let temporizadorAnuncio = 0;
+
+function anunciar(mensagem) {
+  clearTimeout(temporizadorAnuncio);
+  regiaoAnuncios.textContent = "";
+  temporizadorAnuncio = setTimeout(() => {
+    regiaoAnuncios.textContent = mensagem;
+  }, 100);
+}
+
+/**
+ * Copia o texto, mostra o feedback no botão e anuncia o resultado.
+ * `nomes` são os nomes acessíveis do botão por texto visível; `anuncios`
+ * traz as mensagens de sucesso e de falha para leitor de tela.
+ */
+async function copiarParaAreaDeTransferencia(texto, botao, mensagemSucesso, nomes, anuncios) {
   try {
     await navigator.clipboard.writeText(texto);
-    mostrarFeedback(botao, mensagemSucesso, "foi-copiado");
+    mostrarFeedback(botao, mensagemSucesso, "foi-copiado", nomes);
+    anunciar(anuncios.sucesso);
   } catch (erro) {
-    mostrarFeedback(botao, "Não foi possível copiar");
+    mostrarFeedback(botao, "Não foi possível copiar", "", nomes);
+    anunciar(anuncios.falha);
   }
+}
+
+/** Título para usar em nomes acessíveis e anúncios; sem título, cai no id. */
+function tituloDoPrompt(prompt) {
+  return String(prompt.titulo || "").trim() || prompt.id;
 }
 
 function linkDoPrompt(id) {
@@ -242,8 +293,12 @@ function montarCampos(card, prompt, estado, atualizarTexto) {
     estado.camposAbertos = painel.open;
   });
 
-  card.querySelector(".prompt-card__campos-resumo").textContent =
-    placeholders.length === 1 ? "Preencher 1 campo" : `Preencher ${placeholders.length} campos`;
+  const resumo = card.querySelector(".prompt-card__campos-resumo");
+  resumo.textContent = placeholders.length === 1 ? "Preencher 1 campo" : `Preencher ${placeholders.length} campos`;
+  resumo.setAttribute("aria-label", `${resumo.textContent} do prompt ${tituloDoPrompt(prompt)}`);
+  card
+    .querySelector(".prompt-card__limpar-campos")
+    .setAttribute("aria-label", `Limpar campos do prompt ${tituloDoPrompt(prompt)}`);
 
   const listaCampos = card.querySelector(".prompt-card__campos-lista");
   const entradas = placeholders.map((nome, indice) => {
@@ -280,7 +335,7 @@ function montarCampos(card, prompt, estado, atualizarTexto) {
 
 function montarTags(card, prompt) {
   const listaTags = card.querySelector(".prompt-card__tags");
-  (prompt.tags || []).forEach((tag) => {
+  (prompt.tags || []).forEach((tag, posicao) => {
     const item = document.createElement("li");
     const botao = document.createElement("button");
     botao.type = "button";
@@ -293,6 +348,14 @@ function montarTags(card, prompt) {
 
     botao.addEventListener("click", () => {
       definirTagAtiva(ativa ? "" : tag);
+      // A lista foi recriada: devolve o foco à mesma tag do mesmo card.
+      const cardNovo = lista.querySelector(`[data-id="${CSS.escape(prompt.id)}"]`);
+      const tagNova = cardNovo && cardNovo.querySelectorAll(".prompt-card__tag")[posicao];
+      if (tagNova) {
+        tagNova.focus({ preventScroll: true });
+        // Rola o mínimo para a tag ficar visível (nada se já está); sem animação.
+        tagNova.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      }
     });
 
     item.appendChild(botao);
@@ -334,6 +397,10 @@ function montarCard(prompt) {
     blocoTexto.classList.toggle("esta-expandido", estado.expandido);
     botaoToggle.setAttribute("aria-expanded", String(estado.expandido));
     botaoToggle.textContent = estado.expandido ? "Ver menos" : "Ver mais";
+    botaoToggle.setAttribute(
+      "aria-label",
+      `${botaoToggle.textContent} do texto do prompt ${tituloDoPrompt(prompt)}`
+    );
   }
   aplicarExpansao();
 
@@ -350,15 +417,34 @@ function montarCard(prompt) {
 
   montarCampos(card, prompt, estado, atualizarTexto);
 
+  const titulo = tituloDoPrompt(prompt);
+
   const botaoCopiar = card.querySelector(".prompt-card__copiar");
+  const nomesCopiar = {
+    "Copiar": `Copiar o texto do prompt ${titulo}`,
+    "Copiado!": `Copiado! Texto do prompt ${titulo}`,
+    "Não foi possível copiar": `Não foi possível copiar o texto do prompt ${titulo}`,
+  };
+  definirNomeAcessivel(botaoCopiar, nomesCopiar);
   botaoCopiar.addEventListener("click", () => {
-    copiarParaAreaDeTransferencia(textoPreenchido(prompt.texto, estado.valores), botaoCopiar, "Copiado!");
+    copiarParaAreaDeTransferencia(textoPreenchido(prompt.texto, estado.valores), botaoCopiar, "Copiado!", nomesCopiar, {
+      sucesso: `Texto do prompt ${titulo} copiado.`,
+      falha: `Não foi possível copiar o texto do prompt ${titulo}.`,
+    });
   });
 
   const botaoLink = card.querySelector(".prompt-card__link");
-  botaoLink.setAttribute("aria-label", `Copiar link do prompt ${prompt.titulo}`);
+  const nomesLink = {
+    "Copiar link": `Copiar link do prompt ${titulo}`,
+    "Link copiado!": `Link copiado! Link do prompt ${titulo}`,
+    "Não foi possível copiar": `Não foi possível copiar o link do prompt ${titulo}`,
+  };
+  definirNomeAcessivel(botaoLink, nomesLink);
   botaoLink.addEventListener("click", () => {
-    copiarParaAreaDeTransferencia(linkDoPrompt(prompt.id), botaoLink, "Link copiado!");
+    copiarParaAreaDeTransferencia(linkDoPrompt(prompt.id), botaoLink, "Link copiado!", nomesLink, {
+      sucesso: `Link do prompt ${titulo} copiado.`,
+      falha: `Não foi possível copiar o link do prompt ${titulo}.`,
+    });
   });
 
   return card;
@@ -480,6 +566,11 @@ function atualizarContador(quantidade) {
 }
 
 function renderizarPrompts() {
+  // Sem dados carregados, mantém o estado atual (carregando ou erro): busca,
+  // área e ordenação só valem na carga bem-sucedida.
+  if (!dadosCarregados) {
+    return;
+  }
   const promptsFiltrados = filtrarPrompts();
 
   lista.textContent = "";
@@ -578,7 +669,7 @@ function irParaPromptDoHash() {
 
   card.scrollIntoView({ block: "center" });
   card.querySelector(".prompt-card__titulo").focus({ preventScroll: true });
-  card.classList.remove("esta-destacado");
+  lista.querySelectorAll(".esta-destacado").forEach((outro) => outro.classList.remove("esta-destacado"));
   void card.offsetWidth; // reinicia a animação se o mesmo card for destacado de novo
   card.classList.add("esta-destacado");
 }
@@ -705,24 +796,74 @@ botaoLimparFiltros.addEventListener("click", () => {
   campoBusca.focus();
 });
 
-mostrarConteudo("carregando");
+/*
+  Carga dos dados. `carregandoPrompts` impede buscas em paralelo (cliques
+  repetidos em "Tentar novamente"). Na nova tentativa o erro continua
+  visível, para o foco não se perder se falhar de novo.
+*/
+let carregandoPrompts = false;
+const MENSAGEM_CARGA = "Carregando prompts...";
 
-fetch("prompts.json")
-  .then((resposta) => {
+async function carregarPrompts(ehNovaTentativa) {
+  if (carregandoPrompts) {
+    return;
+  }
+  carregandoPrompts = true;
+  let temporizadorCarga = 0;
+
+  if (ehNovaTentativa) {
+    botaoTentarNovamente.setAttribute("aria-disabled", "true");
+    botaoTentarNovamente.textContent = "Carregando...";
+    anunciar(MENSAGEM_CARGA);
+    temporizadorCarga = temporizadorAnuncio;
+  } else {
+    mostrarConteudo("carregando");
+  }
+
+  try {
+    const resposta = await fetch("prompts.json");
     if (!resposta.ok) {
       throw new Error("Falha ao carregar prompts.json");
     }
-    return resposta.json();
-  })
-  .then((prompts) => {
+    const prompts = await resposta.json();
     todosOsPrompts = (Array.isArray(prompts) ? prompts : []).map((prompt, indice) => ({
       ...prompt,
       id: prompt.id || `prompt-${indice + 1}`,
     }));
+    dadosCarregados = true;
     montarFiltroArea();
     renderizarPrompts();
     irParaPromptDoHash();
-  })
-  .catch(() => {
+    if (ehNovaTentativa) {
+      // O link com #id já rolou e destacou o card; o foco vai para a busca sem desfazer a rolagem.
+      campoBusca.focus({ preventScroll: Boolean(idDoHash()) && todosOsPrompts.some((p) => p.id === idDoHash()) });
+      anunciar(`${todosOsPrompts.length} ${todosOsPrompts.length === 1 ? "prompt carregado" : "prompts carregados"}.`);
+    }
+  } catch (erro) {
     mostrarConteudo("erro");
-  });
+    if (ehNovaTentativa) {
+      // Cancela só o anúncio de carga (o de outra origem fica) e tira o texto dele.
+      if (temporizadorAnuncio === temporizadorCarga) {
+        clearTimeout(temporizadorCarga);
+      }
+      if (regiaoAnuncios.textContent === MENSAGEM_CARGA) {
+        regiaoAnuncios.textContent = "";
+      }
+      // Troca o parágrafo do alerta por uma cópia: o leitor de tela anuncia de
+      // novo sem esvaziar a mensagem, então nada muda de tamanho nem de lugar.
+      const novaMensagem = estadoErroMensagem.cloneNode(true);
+      estadoErroMensagem.replaceWith(novaMensagem);
+      estadoErroMensagem = novaMensagem;
+    }
+  } finally {
+    carregandoPrompts = false;
+    botaoTentarNovamente.removeAttribute("aria-disabled");
+    botaoTentarNovamente.textContent = "Tentar novamente";
+  }
+}
+
+botaoTentarNovamente.addEventListener("click", () => {
+  carregarPrompts(true);
+});
+
+carregarPrompts(false);
