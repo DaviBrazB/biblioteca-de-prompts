@@ -47,6 +47,9 @@
         tema = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
       }
       document.documentElement.setAttribute("data-theme", tema);
+      // Cor do topo do cabeçalho em cada tema (--cor-navy-900); manter igual a COR_TEMA em script.js.
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", tema === "escuro" ? "#060d1c" : "#0a1f3d");
     })();
   </script>
 </head>

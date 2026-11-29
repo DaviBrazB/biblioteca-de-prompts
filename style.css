@@ -247,6 +247,13 @@ summary:focus-visible {
   font-size: 0.95rem;
 }
 
+/* Em toque, campos com menos de 16px fazem o iOS dar zoom ao focar. */
+@media (pointer: coarse) {
+  .campo-filtro select {
+    font-size: 16px;
+  }
+}
+
 .campo-filtro--botao {
   justify-content: flex-end;
 }
@@ -263,8 +270,11 @@ summary:focus-visible {
   transition: background var(--transicao), border-color var(--transicao);
 }
 
-.botao-tema:hover {
-  border-color: var(--cor-accent);
+/* Hover só onde existe mouse: em toque ele ficaria preso após o toque. */
+@media (hover: hover) and (pointer: fine) {
+  .botao-tema:hover {
+    border-color: var(--cor-accent);
+  }
 }
 
 /* ===========================================================
@@ -346,13 +356,13 @@ summary:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
 @media (min-width: 640px) {
   .grade-prompts {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -367,7 +377,7 @@ summary:focus-visible {
   }
 
   .grade-prompts {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -381,6 +391,7 @@ summary:focus-visible {
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--sombra-card);
+  min-width: 0;
 }
 
 .prompt-card__cabecalho {
@@ -427,10 +438,12 @@ summary:focus-visible {
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .prompt-card__descricao {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--cor-texto-suave);
   font-size: 0.95rem;
 }
@@ -450,14 +463,20 @@ summary:focus-visible {
   color: var(--cor-tag-texto);
   background: var(--cor-tag-bg);
   padding: 3px 9px;
+  min-height: 24px; /* área mínima de toque (WCAG 2.5.8, AA) */
   border: 1px solid transparent;
   border-radius: 999px;
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
   transition: border-color var(--transicao), background var(--transicao);
 }
 
-.prompt-card__tag:hover {
-  border-color: var(--cor-accent);
+@media (hover: hover) and (pointer: fine) {
+  .prompt-card__tag:hover {
+    border-color: var(--cor-accent);
+  }
 }
 
 .prompt-card__tag[aria-pressed="true"] {
@@ -504,6 +523,7 @@ summary:focus-visible {
   font-size: 0.9rem;
   color: var(--cor-texto);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .prompt-card__acoes {
@@ -532,8 +552,10 @@ summary:focus-visible {
   padding: 8px 4px;
 }
 
-.prompt-card__toggle:hover {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .prompt-card__toggle:hover {
+    text-decoration: underline;
+  }
 }
 
 .prompt-card__copiar {
@@ -549,8 +571,10 @@ summary:focus-visible {
   transition: background var(--transicao);
 }
 
-.prompt-card__copiar:hover {
-  background: var(--cor-accent-forte);
+@media (hover: hover) and (pointer: fine) {
+  .prompt-card__copiar:hover {
+    background: var(--cor-accent-forte);
+  }
 }
 
 .prompt-card__copiar.foi-copiado {
@@ -559,10 +583,16 @@ summary:focus-visible {
 
 /* No tema escuro, hover/accent claros não dão contraste suficiente
    com texto branco; usamos um azul mais escuro nesses dois estados. */
-[data-theme="escuro"] .prompt-card__copiar:hover,
 [data-theme="escuro"] .prompt-card__copiar.foi-copiado {
   background: var(--cor-navy-700);
   color: var(--cor-texto);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="escuro"] .prompt-card__copiar:hover {
+    background: var(--cor-navy-700);
+    color: var(--cor-texto);
+  }
 }
 
 /* ===========================================================
@@ -627,6 +657,12 @@ summary:focus-visible {
   resize: vertical;
 }
 
+@media (pointer: coarse) {
+  .prompt-card__campo-entrada {
+    font-size: 16px;
+  }
+}
+
 .botao-link {
   background: none;
   border: none;
@@ -638,8 +674,10 @@ summary:focus-visible {
   cursor: pointer;
 }
 
-.botao-link:hover {
-  color: var(--cor-accent);
+@media (hover: hover) and (pointer: fine) {
+  .botao-link:hover {
+    color: var(--cor-accent);
+  }
 }
 
 /* ===========================================================
@@ -659,9 +697,11 @@ summary:focus-visible {
   transition: border-color var(--transicao), background var(--transicao);
 }
 
-.botao-secundario:hover {
-  border-color: var(--cor-accent);
-  background: var(--cor-superficie-alt);
+@media (hover: hover) and (pointer: fine) {
+  .botao-secundario:hover {
+    border-color: var(--cor-accent);
+    background: var(--cor-superficie-alt);
+  }
 }
 
 .botao-secundario.foi-copiado {
@@ -681,6 +721,11 @@ summary:focus-visible {
   font-size: 0.9rem;
 }
 
+.filtro-tag > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .filtro-tag__remover {
   margin-left: auto;
   background: var(--cor-superficie);
@@ -693,8 +738,10 @@ summary:focus-visible {
   cursor: pointer;
 }
 
-.filtro-tag__remover:hover {
-  border-color: var(--cor-accent);
+@media (hover: hover) and (pointer: fine) {
+  .filtro-tag__remover:hover {
+    border-color: var(--cor-accent);
+  }
 }
 
 .contador-resultados {
@@ -750,6 +797,22 @@ summary:focus-visible {
   padding: 24px 20px 40px;
   color: var(--cor-texto-suave);
   font-size: 0.85rem;
+}
+
+/* ===========================================================
+   Resposta ao toque (:active) nos botões, inclusive as tags.
+   Funciona em qualquer entrada. O retorno sem movimento (opacidade)
+   vale sempre; o encolhimento só para quem aceita movimento.
+   =========================================================== */
+
+button:active {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:active {
+    transform: scale(0.97);
+  }
 }
 
 /* Respeita quem prefere menos movimento */
